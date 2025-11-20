@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GeoInsight</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tailwind Play Config -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Poppins','ui-sans-serif','system-ui','Arial'] },
+          colors: {
+            brand: {50:'#eff8ff',100:'#dff0ff',200:'#bfe1ff',300:'#9fd2ff',400:'#7fc3ff',500:'#5fb4ff',600:'#3296f6',700:'#1c74d1',800:'#1259a4',900:'#0e3e73'}
+          },
+          boxShadow: {
+            glass:'0 12px 30px rgba(14,34,57,.12), 0 2px 6px rgba(14,34,57,.06)',
+            glow:'0 0 40px rgba(50,150,246,.35)'
+          },
+          backdropBlur:{ xs:'6px' },
+          keyframes:{
+            blob:{
+              '0%':{transform:'translate(0,0) scale(1)'},
+              '33%':{transform:'translate(20px,-30px) scale(1.05)'},
+              '66%':{transform:'translate(-20px,10px) scale(0.98)'},
+              '100%':{transform:'translate(0,0) scale(1)'}
+            },
+            shine:{'0%':{transform:'translateX(-200%)'},'100%':{transform:'translateX(200%)'}},
+            'fade-up':{
+              '0%':{opacity:0, transform:'translateY(24px)'},
+              '100%':{opacity:1, transform:'translateY(0)'}
+            },
+            'fade-right':{
+              '0%':{opacity:0, transform:'translateX(-24px)'},
+              '100%':{opacity:1, transform:'translateX(0)'}
+            },
+            'fade-left':{
+              '0%':{opacity:0, transform:'translateX(24px)'},
+              '100%':{opacity:1, transform:'translateX(0)'}
+            }
+          },
+          animation:{
+            blob:'blob 12s ease-in-out infinite',
+            shine:'shine 2.4s linear infinite',
+            'fade-up':'fade-up .7s ease-out both',
+            'fade-right':'fade-right .7s ease-out both',
+            'fade-left':'fade-left .7s ease-out both'
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="font-sans text-slate-900 dark:text-slate-100 bg-gradient-to-b from-brand-50 via-white to-white dark:from-slate-950 dark:via-slate-900 dark:to-slate-900 selection:bg-brand-600 selection:text-white">
+
+  <!-- PARTICLE CANVAS (BG) -->
+  <canvas id="bgParticles" class="fixed inset-0 -z-20 pointer-events-none"></canvas>
+
+  <!-- Soft gradient blobs -->
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10">
+    <div class="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-brand-300/40 blur-3xl animate-blob"></div>
+    <div class="absolute top-40 -right-16 h-80 w-80 rounded-full bg-indigo-300/40 blur-3xl animate-blob [animation-delay:2s]"></div>
+    <div class="absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-cyan-300/40 blur-3xl animate-blob [animation-delay:4s]"></div>
+  </div>
+
+  <!-- NAVBAR -->
+  <header class="sticky top-3 z-50">
+    <div class="mx-auto max-w-7xl px-3 sm:px-6">
+      <div class="flex items-center gap-2 rounded-full border border-white/40 bg-white/60 dark:bg-white/5 backdrop-blur-xs shadow-glass px-3 sm:px-4 py-2">
+        <a href="#" class="flex items-center gap-2">
+          <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-indigo-500 text-white shadow-glow">G</span>
+          <span class="hidden sm:block font-bold tracking-wide">GeoInsight</span>
+        </a>
+
+        <nav class="ml-2 hidden md:flex items-center gap-1">
+          <a class="px-3 py-2 rounded-xl hover:bg-white/70 dark:hover:bg-white/10" href="#home">Home</a>
+          <a class="px-3 py-2 rounded-xl hover:bg-white/70 dark:hover:bg-white/10" href="#features">Features</a>
+          <a class="px-3 py-2 rounded-xl hover:bg-white/70 dark:hover:bg-white/10" href="#about">About</a>
+        </nav>
+
+        <div class="ml-auto flex items-center gap-2">
+          <!-- Weather button -->
+          <a href="map.html" class="hidden sm:inline-flex items-center gap-2 rounded-xl border border-brand-600/20 bg-white/80 dark:bg-white/10 px-3 py-2 text-brand-800 dark:text-brand-200 hover:shadow-glow">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none"><path d="M8 4l4-2 4 2 4-2v16l-4 2-4-2-4 2-4-2V2l4 2z" stroke="currentColor" stroke-width="1.5"/></svg>
+            Weather Dashboard
+          </a>
+          <!-- Heatmap button -->
+          <a href="heatmap.html" class="hidden sm:inline-flex items-center gap-2 rounded-xl border border-brand-600/20 bg-white/80 dark:bg-white/10 px-3 py-2 text-brand-800 dark:text-brand-200 hover:shadow-glow">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none">
+              <circle cx="8" cy="10" r="2" stroke="currentColor" stroke-width="1.5"/>
+              <circle cx="14" cy="7" r="1.8" stroke="currentColor" stroke-width="1.5"/>
+              <circle cx="17" cy="14" r="2.2" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M4 18c2-3 4-4 7-4s5 1 7 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+            Heatmap Explorer
+          </a>
+
+          <!-- About dev -->
+          <a href="dev.html" class="hidden sm:inline-flex items-center gap-2 rounded-xl border border-white/50 bg-white/70 dark:bg-white/10 px-3 py-2 hover:bg-white dark:hover:bg-white/20">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zM4 20a8 8 0 1116 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            Developer
+          </a>
+
+          <!-- Dark mode -->
+          <button id="themeBtn" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-white/70 dark:bg-white/10 hover:shadow-glow" aria-label="Toggle dark mode">
+            <svg class="h-5 w-5 block dark:hidden" viewBox="0 0 24 24" fill="none"><path d="M12 4V2m0 20v-2M4 12H2m20 0h-2M5 5l-1.5-1.5M20.5 20.5L19 19M5 19l-1.5 1.5M20.5 3.5L19 5M12 8a4 4 0 100 8 4 4 0 000-8z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <svg class="h-5 w-5 hidden dark:block" viewBox="0 0 24 24" fill="none"><path d="M21 12.79A9 9 0 1111.21 3a7 7 0 109.79 9.79z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+
+          <button id="menuBtn" class="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-white/70 dark:bg-white/10">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobileMenu" class="md:hidden mt-2 hidden rounded-2xl border border-white/40 bg-white/70 dark:bg-white/5 backdrop-blur-xs shadow-glass p-2">
+        <a class="block px-3 py-2 rounded-lg hover:bg-white/80 dark:hover:bg-white/10" href="#home">Home</a>
+        <a class="block px-3 py-2 rounded-lg hover:bg-white/80 dark:hover:bg-white/10" href="#features">Features</a>
+        <a class="block px-3 py-2 rounded-lg hover:bg-white/80 dark:hover:bg-white/10" href="#about">About</a>
+        <a class="mt-1 block px-3 py-2 rounded-lg border border-brand-600/20 bg-white/80 dark:bg-white/10 text-brand-800 dark:text-brand-200 hover:shadow-glow" href="map.html">Weather Dashboard</a>
+        <a class="mt-1 block px-3 py-2 rounded-lg border border-brand-600/20 bg-white/80 dark:bg-white/10 text-brand-800 dark:text-brand-200 hover:shadow-glow" href="heatmap.html">Heatmap Explorer</a>
+        <a class="mt-1 block px-3 py-2 rounded-lg bg-white/70 dark:bg-white/10 hover:bg-white dark:hover:bg-white/20" href="dev.html">Developer</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <main id="home" class="relative">
+    <section class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-28 sm:pt-32 pb-16 sm:pb-24">
+      <div aria-hidden="true" class="absolute inset-x-0 -top-20 flex justify-center">
+        <div class="h-44 w-[38rem] bg-gradient-to-b from-brand-400/25 to-transparent blur-3xl"></div>
+      </div>
+
+      <div class="grid items-center gap-10 md:grid-cols-2">
+        <!-- LEFT -->
+        <div class="space-y-5 opacity-0" data-animate="fade-right" data-delay="0">
+          <div class="inline-flex items-center gap-2 rounded-full border border-brand-600/30 bg-white/70 dark:bg-white/10 px-3 py-1 text-sm text-brand-800 dark:text-brand-200 shadow-glass">
+            <span class="inline-flex h-2 w-2 rounded-full bg-emerald-500"></span> Live WebGIS Platform
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.05] tracking-tight">
+            Welcome to <span class="bg-gradient-to-r from-brand-600 via-indigo-600 to-cyan-600 bg-clip-text text-transparent">GeoInsight</span>
+          </h1>
+
+          <p class="text-slate-600 dark:text-slate-300 text-base sm:text-lg max-w-xl">
+            Interactive WebGIS for <span class="font-semibold">spatial data exploration</span>.
+          </p>
+
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <a href="map.html" class="group inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-br from-brand-600 to-indigo-600 px-6 py-3 text-white shadow-glow hover:shadow-xl transition">
+              Open Weather Dashboard
+              <svg class="h-5 w-5 transition group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-6-6l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </a>
+            <a href="heatmap.html" class="group inline-flex items-center justify-center gap-2 rounded-2xl border px-6 py-3 hover:bg-white/70 dark:hover:bg-white/10">
+              Explore Heatmap
+              <svg class="h-5 w-5 transition group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-6-6l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </a>
+          </div>
+
+          <!-- STATS -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-4 max-w-md">
+            <div class="min-w-0 rounded-2xl border bg-white/70 dark:bg-white/5 p-4 text-center shadow-glass">
+              <div class="text-base sm:text-lg font-bold break-words leading-tight">Realtime</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">Weather & Spatial Layers</div>
+            </div>
+            <div class="min-w-0 rounded-2xl border bg-white/70 dark:bg-white/5 p-4 text-center shadow-glass">
+              <div class="text-base sm:text-lg font-bold break-words leading-tight">Responsive</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">PC • Tablet • Mobile</div>
+            </div>
+            <div class="min-w-0 col-span-2 sm:col-span-1 rounded-2xl border bg-white/70 dark:bg-white/5 p-4 text-center shadow-glass">
+              <div class="text-base sm:text-lg font-bold break-words leading-tight">Extensible</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">More tools coming soon</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="relative opacity-0" data-animate="fade-left" data-delay="100">
+          <div class="relative mx-auto max-w-lg rounded-3xl border bg-white/80 dark:bg-white/[0.06] backdrop-blur-xs shadow-glass p-3">
+            <div class="relative overflow-hidden rounded-2xl">
+              <img class="h-64 w-full object-cover sm:h-80 md:h-96" src="markus-spiske-6h-oaxQbPUs-unsplash.jpg" alt="Illustration of maps and spatial data" />
+              <span class="pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_right,transparent,white,transparent)] bg-white/20 animate-shine"></span>
+            </div>
+            <div class="mt-4 flex items-center justify-between px-2">
+              <div>
+                <div class="font-semibold">Map Preview</div>
+                <div class="text-sm text-slate-500 dark:text-slate-400">Thematic • Weather • Heatmap</div>
+              </div>
+              <a href="map.html" class="inline-flex items-center gap-2 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-3 py-2 hover:opacity-90">
+                Open
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-6-6l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <!-- floating badges -->
+          <div class="absolute -left-4 -top-4 rotate-[-6deg] opacity-0" data-animate="fade-up" data-delay="250">
+            <span class="inline-flex items-center gap-2 rounded-xl bg-white/80 dark:bg-white/10 border px-3 py-2 shadow-glass">
+              <span class="h-2 w-2 rounded-full bg-emerald-500"></span> Fast Rendering
+            </span>
+          </div>
+          <div class="absolute -right-4 bottom-12 rotate-[6deg] opacity-0" data-animate="fade-up" data-delay="350">
+            <span class="inline-flex items-center gap-2 rounded-xl bg-white/80 dark:bg-white/10 border px-3 py-2 shadow-glass">
+              <span class="h-2 w-2 rounded-full bg-cyan-500"></span> Analytics-ready
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features" class="relative py-12 sm:py-16">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-center opacity-0" data-animate="fade-up">Key Features</h2>
+        <p class="mt-2 text-center text-slate-600 dark:text-slate-300 opacity-0" data-animate="fade-up" data-delay="80">
+          From weather monitoring to spatial heatmaps—everything in one platform.
+        </p>
+
+        <div class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <!-- Weather Dashboard -->
+          <article class="relative overflow-hidden rounded-3xl border bg-white/80 dark:bg-white/[0.06] backdrop-blur-xs p-6 shadow-glass opacity-0" data-animate="fade-up" data-delay="0">
+            <div class="absolute -right-10 -top-10 h-28 w-28 rounded-full bg-brand-400/20 blur-2xl"></div>
+            <div class="flex items-center gap-3">
+              <div class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-white shadow-glow">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none"><path d="M3 7l9-4 9 4-9 4-9-4zM3 12l9 4 9-4M3 17l9 4 9-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </div>
+              <h3 class="font-semibold text-lg">Weather Dashboard</h3>
+            </div>
+            <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
+              Realtime information, map overlays, and key weather parameters—ready for quick analysis.
+            </p>
+            <a href="map.html" class="mt-4 inline-flex items-center gap-1 text-brand-700 hover:gap-2 transition">
+              Open Weather Dashboard
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-6-6l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </a>
+          </article>
+
+          <!-- Heatmap Explorer -->
+          <article class="relative overflow-hidden rounded-3xl border bg-white/80 dark:bg-white/[0.06] backdrop-blur-xs p-6 shadow-glass opacity-0" data-animate="fade-up" data-delay="120">
+            <div class="absolute -right-10 -top-10 h-28 w-28 rounded-full bg-indigo-400/20 blur-2xl"></div>
+            <div class="flex items-center gap-3">
+              <div class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-glow">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none">
+                  <circle cx="8" cy="10" r="2" stroke="currentColor" stroke-width="1.5"/>
+                  <circle cx="14" cy="7" r="1.8" stroke="currentColor" stroke-width="1.5"/>
+                  <circle cx="17" cy="14" r="2.2" stroke="currentColor" stroke-width="1.5"/>
+                  <path d="M4 18c2-3 4-4 7-4s5 1 7 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <h3 class="font-semibold text-lg">Heatmap Explorer</h3>
+            </div>
+            <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
+              Visualize point intensity and spatial patterns as interactive heatmaps.
+            </p>
+            <a href="heatmap.html" class="mt-4 inline-flex items-center gap-1 text-indigo-700 hover:gap-2 transition">
+              Open Heatmap Explorer
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-6-6l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </a>
+          </article>
+
+          <!-- About Developer -->
+          <article class="relative overflow-hidden rounded-3xl border bg-white/80 dark:bg-white/[0.06] backdrop-blur-xs p-6 shadow-glass opacity-0" data-animate="fade-up" data-delay="240">
+            <div class="absolute -right-10 -top-10 h-28 w-28 rounded-full bg-cyan-400/20 blur-2xl"></div>
+            <div class="flex items-center gap-3">
+              <div class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-600 text-white shadow-glow">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M7 12h10M9 17h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </div>
+              <h3 class="font-semibold text-lg">About Developer</h3>
+            </div>
+            <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
+              Developer profile, tech stack overview, and contact information.
+            </p>
+            <a href="dev.html" class="mt-4 inline-flex items-center gap-1 text-cyan-700 hover:gap-2 transition">
+              View Profile
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-6-6l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="py-14">
+      <div class="mx-auto max-w-3xl px-4 sm:px-6">
+        <div class="relative overflow-hidden rounded-3xl border bg-white/80 dark:bg-white/[0.06] backdrop-blur-xs shadow-glass p-7 sm:p-10 opacity-0" data-animate="fade-up">
+          <h2 class="text-2xl sm:text-3xl font-bold text-center">What is GeoInsight?</h2>
+          <p class="mt-4 text-slate-600 dark:text-slate-300 text-justify">
+            GeoInsight is designed to make it easy to access, analyse, and visualise spatial information interactively through your browser.
+          </p>
+          <ul class="mt-4 list-disc pl-5 text-slate-600 dark:text-slate-300 space-y-1">
+            <li>Weather Dashboard with spatial extension</li>
+            <li>Heatmap Explorer for point-based intensity analysis</li>
+            <li>About Developer section with profile and tech stack</li>
+          </ul>
+          <p class="mt-4 text-slate-600 dark:text-slate-300 text-justify">
+            Going forward, GeoInsight will be updated with new tools that go beyond weather data, covering a wider range of spatial and thematic information.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="py-10">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="rounded-3xl border bg-white/70 dark:bg-white/[0.06] backdrop-blur-xs shadow-glass p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4 opacity-0" data-animate="fade-up">
+        <div>
+          <div class="font-semibold">Ready to explore spatial data?</div>
+          <div class="text-sm text-slate-600 dark:text-slate-300">© 2025 GeoInsight WebGIS Platform</div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a href="map.html" class="inline-flex items-center gap-2 rounded-2xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-5 py-3 hover:opacity-90">
+            Weather Dashboard
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-6-6l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </a>
+          <a href="heatmap.html" class="inline-flex items-center gap-2 rounded-2xl border border-slate-300 dark:border-slate-600 bg-white/80 dark:bg-white/10 px-5 py-3 hover:opacity-90">
+            Heatmap Explorer
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-6-6l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script>
+    // Mobile menu
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    menuBtn?.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+
+    // Theme
+    const themeBtn = document.getElementById('themeBtn');
+    const root = document.documentElement;
+    if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      root.classList.add('dark');
+    }
+    themeBtn?.addEventListener('click', () => {
+      const isDark = root.classList.toggle('dark');
+      localStorage.theme = isDark ? 'dark' : 'light';
+    });
+
+    // Reveal on scroll (data-animate + optional data-delay)
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(el=>{
+        if(el.isIntersecting){
+          const anim = el.target.dataset.animate || 'fade-up';
+          const delay = el.target.dataset.delay || 0;
+          el.target.style.animationDelay = `${delay}ms`;
+          el.target.classList.add(`animate-${anim}`);
+          io.unobserve(el.target);
+        }
+      })
+    }, {threshold: .16});
+    document.querySelectorAll('[data-animate]').forEach(el=>io.observe(el));
+
+    // Background particles (lightweight)
+    const canvas = document.getElementById('bgParticles');
+    const ctx = canvas.getContext('2d', { alpha:true });
+    let w, h, dpr, particles;
+
+    function resize(){
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = canvas.width = Math.floor(innerWidth * dpr);
+      h = canvas.height = Math.floor(innerHeight * dpr);
+      canvas.style.width = innerWidth + 'px';
+      canvas.style.height = innerHeight + 'px';
+      spawn();
+    }
+
+    function spawn(){
+      const count = Math.floor(Math.min(120, (innerWidth*innerHeight)/22000));
+      particles = Array.from({length: count}).map(()=>({
+        x: Math.random()*w, y: Math.random()*h,
+        vx: (Math.random()-.5)*0.15*dpr,
+        vy: (Math.random()-.5)*0.15*dpr,
+        r: (Math.random()*1.8 + 0.6)*dpr,
+        a: Math.random()*0.6 + 0.2
+      }));
+    }
+
+    function step(){
+      ctx.clearRect(0,0,w,h);
+      const dark = document.documentElement.classList.contains('dark');
+      const color = dark ? 'rgba(255,255,255,' : 'rgba(14,34,57,';
+      ctx.fillStyle = '#0000';
+
+      particles.forEach(p=>{
+        p.x += p.vx; p.y += p.vy;
+        // wrap around
+        if(p.x < 0) p.x = w; if(p.x > w) p.x = 0;
+        if(p.y < 0) p.y = h; if(p.y > h) p.y = 0;
+
+        ctx.beginPath();
+        ctx.fillStyle = `${color}${p.a})`;
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+        ctx.fill();
+      });
+
+      requestAnimationFrame(step);
+    }
+
+    window.addEventListener('resize', resize);
+    resize(); step();
+  </script>
+</body>
+</html>

@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GeoInsight — About Developer</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    /* === Same config as homepage === */
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Poppins','ui-sans-serif','system-ui','Arial'] },
+          colors: {
+            brand: {
+              50:'#eff8ff',100:'#dff0ff',200:'#bfe1ff',300:'#9fd2ff',
+              400:'#7fc3ff',500:'#5fb4ff',600:'#3296f6',700:'#1c74d1',
+              800:'#1259a4',900:'#0e3e73'
+            }
+          },
+          boxShadow: {
+            glass:'0 12px 30px rgba(14,34,57,.12), 0 2px 6px rgba(14,34,57,.06)',
+            glow:'0 0 40px rgba(50,150,246,.35)'
+          },
+          backdropBlur:{ xs:'6px' },
+          keyframes:{
+            blob:{'0%':{transform:'translate(0,0) scale(1)'},
+                  '33%':{transform:'translate(20px,-30px) scale(1.05)'},
+                  '66%':{transform:'translate(-20px,10px) scale(0.98)'},
+                  '100%':{transform:'translate(0,0) scale(1)'}},
+            shine:{'0%':{transform:'translateX(-200%)'},'100%':{transform:'translateX(200%)'}},
+            'fade-up':{'0%':{opacity:0, transform:'translateY(24px)'}, '100%':{opacity:1, transform:'translateY(0)'}},
+            'fade-right':{'0%':{opacity:0, transform:'translateX(-24px)'}, '100%':{opacity:1, transform:'translateX(0)'}},
+            'fade-left':{'0%':{opacity:0, transform:'translateX(24px)'}, '100%':{opacity:1, transform:'translateX(0)'}}
+          },
+          animation:{
+            blob:'blob 12s ease-in-out infinite',
+            shine:'shine 2.4s linear infinite',
+            'fade-up':'fade-up .7s ease-out both',
+            'fade-right':'fade-right .7s ease-out both',
+            'fade-left':'fade-left .7s ease-out both'
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+
+<body class="font-sans text-slate-900 dark:text-slate-100 bg-gradient-to-b from-brand-50 via-white to-white dark:from-slate-950 dark:via-slate-900 dark:to-slate-900 selection:bg-brand-600 selection:text-white">
+
+  <!-- PARTICLE CANVAS (BG) -->
+  <canvas id="bgParticles" class="fixed inset-0 -z-20 pointer-events-none"></canvas>
+
+  <!-- Soft gradient blobs -->
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10">
+    <div class="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-brand-300/40 blur-3xl animate-blob"></div>
+    <div class="absolute top-40 -right-16 h-80 w-80 rounded-full bg-indigo-300/40 blur-3xl animate-blob [animation-delay:2s]"></div>
+    <div class="absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-cyan-300/40 blur-3xl animate-blob [animation-delay:4s]"></div>
+  </div>
+
+  <!-- NAVBAR -->
+  <header class="sticky top-3 z-50">
+    <div class="mx-auto max-w-7xl px-3 sm:px-6">
+      <div class="flex items-center gap-2 rounded-full border border-white/40 bg-white/60 dark:bg-white/5 backdrop-blur-xs shadow-glass px-3 sm:px-4 py-2">
+        <a href="#" class="flex items-center gap-2">
+          <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-indigo-500 text-white shadow-glow">G</span>
+          <span class="hidden sm:block font-bold tracking-wide">GeoInsight</span>
+        </a>
+
+        <nav class="ml-2 hidden md:flex items-center gap-1">
+          <a class="px-3 py-2 rounded-xl hover:bg-white/70 dark:hover:bg-white/10" href="#home">Home</a>
+          <a class="px-3 py-2 rounded-xl hover:bg-white/70 dark:hover:bg-white/10" href="#features">Features</a>
+          <a class="px-3 py-2 rounded-xl hover:bg-white/70 dark:hover:bg-white/10" href="#about">About</a>
+        </nav>
+
+        <div class="ml-auto flex items-center gap-2">
+          <!-- Weather button -->
+          <a href="map.html" class="hidden sm:inline-flex items-center gap-2 rounded-xl border border-brand-600/20 bg-white/80 dark:bg-white/10 px-3 py-2 text-brand-800 dark:text-brand-200 hover:shadow-glow">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none"><path d="M8 4l4-2 4 2 4-2v16l-4 2-4-2-4 2-4-2V2l4 2z" stroke="currentColor" stroke-width="1.5"/></svg>
+            Weather Dashboard
+          </a>
+          <!-- Heatmap button -->
+          <a href="heatmap.html" class="hidden sm:inline-flex items-center gap-2 rounded-xl border border-brand-600/20 bg-white/80 dark:bg-white/10 px-3 py-2 text-brand-800 dark:text-brand-200 hover:shadow-glow">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none">
+              <circle cx="8" cy="10" r="2" stroke="currentColor" stroke-width="1.5"/>
+              <circle cx="14" cy="7" r="1.8" stroke="currentColor" stroke-width="1.5"/>
+              <circle cx="17" cy="14" r="2.2" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M4 18c2-3 4-4 7-4s5 1 7 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+            Heatmap Explorer
+          </a>
+
+          <!-- Dark mode -->
+          <button id="themeBtn" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-white/70 dark:bg-white/10 hover:shadow-glow" aria-label="Toggle dark mode">
+            <svg class="h-5 w-5 block dark:hidden" viewBox="0 0 24 24" fill="none"><path d="M12 4V2m0 20v-2M4 12H2m20 0h-2M5 5l-1.5-1.5M20.5 20.5L19 19M5 19l-1.5 1.5M20.5 3.5L19 5M12 8a4 4 0 100 8 4 4 0 000-8z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <svg class="h-5 w-5 hidden dark:block" viewBox="0 0 24 24" fill="none"><path d="M21 12.79A9 9 0 1111.21 3a7 7 0 109.79 9.79z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+
+          <button id="menuBtn" class="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-white/70 dark:bg-white/10">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobileMenu" class="md:hidden mt-2 hidden rounded-2xl border border-white/40 bg-white/70 dark:bg-white/5 backdrop-blur-xs shadow-glass p-2">
+        <a class="block px-3 py-2 rounded-lg hover:bg-white/80 dark:hover:bg-white/10" href="#home">Home</a>
+        <a class="block px-3 py-2 rounded-lg hover:bg-white/80 dark:hover:bg-white/10" href="#features">Features</a>
+        <a class="block px-3 py-2 rounded-lg hover:bg-white/80 dark:hover:bg-white/10" href="#about">About</a>
+        <a class="mt-1 block px-3 py-2 rounded-lg border border-brand-600/20 bg-white/80 dark:bg-white/10 text-brand-800 dark:text-brand-200 hover:shadow-glow" href="map.html">Weather Dashboard</a>
+        <a class="mt-1 block px-3 py-2 rounded-lg border border-brand-600/20 bg-white/80 dark:bg-white/10 text-brand-800 dark:text-brand-200 hover:shadow-glow" href="heatmap.html">Heatmap Explorer</a>
+        <a class="mt-1 block px-3 py-2 rounded-lg bg-white/70 dark:bg-white/10 hover:bg-white dark:hover:bg-white/20" href="dev.html">Developer</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="relative">
+    <section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-28 sm:pt-32 pb-16 sm:pb-24">
+      <div class="grid items-start gap-10 md:grid-cols-[360px_1fr]">
+
+        <!-- Photo card -->
+        <div class="opacity-0" data-animate="fade-right">
+          <div class="relative rounded-3xl border bg-white/80 dark:bg-white/[0.06] backdrop-blur-xs shadow-glass p-4">
+            <div class="relative overflow-hidden rounded-2xl">
+              <img src="aboutdev.jpg" alt="Ignatius Fajar" class="w-full h-[420px] object-cover"
+                   onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1520975922284-7b6836a2d37e?q=80&w=1200&auto=format&fit=crop'">
+              <span class="pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_right,transparent,white,transparent)] bg-white/20 animate-shine"></span>
+            </div>
+            <div class="mt-4 flex items-center justify-between px-1">
+              <div>
+                <div class="font-semibold text-lg">Ignatius Fajar</div>
+                <div class="text-sm text-slate-600 dark:text-slate-300">Cartography & Remote Sensing — UGM</div>
+              </div>
+              <span class="inline-flex items-center gap-2 rounded-xl border bg-white/70 dark:bg-white/10 px-3 py-1 text-sm">
+                <span class="h-2 w-2 rounded-full bg-emerald-500"></span> Available
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bio + Skills -->
+        <div class="space-y-6 opacity-0" data-animate="fade-left" data-delay="80">
+          <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">About the Developer</h1>
+          <p class="text-slate-600 dark:text-slate-300">
+            Hi! I'm <b>Ignatius Fajar</b>, an undergraduate student in <b>Cartography & Remote Sensing</b> at Universitas Gadjah Mada.
+            I focus on building clean and interactive <b>WebGIS applications</b> that combine thematic mapping, spatial analysis,
+            and modern data visualisation for real-world decision making.
+          </p>
+
+          <div class="flex flex-wrap gap-2">
+            <span class="rounded-full border bg-white/80 dark:bg-white/10 px-3 py-1 text-sm">WebGIS</span>
+            <span class="rounded-full border bg-white/80 dark:bg-white/10 px-3 py-1 text-sm">Remote Sensing</span>
+            <span class="rounded-full border bg-white/80 dark:bg-white/10 px-3 py-1 text-sm">Data Visualisation</span>
+            <span class="rounded-full border bg-white/80 dark:bg-white/10 px-3 py-1 text-sm">Frontend Development</span>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-3">
+            <a href="https://github.com/Fajar-droid-prog" target="_blank" class="group rounded-2xl border bg-white/80 dark:bg-white/[0.06] backdrop-blur-xs p-4 shadow-glass hover:shadow-lg transition">
+              <div class="flex items-center gap-3">
+                <i class="fa-brands fa-github text-xl"></i>
+                <div>
+                  <div class="font-semibold">GitHub</div>
+                  <div class="text-xs text-slate-500 dark:text-slate-400">@Fajar-droid-prog</div>
+                </div>
+              </div>
+            </a>
+            <a href="https://www.instagram.com/fajarrginting?igsh=b2dtYmR3a2h6cjhr" target="_blank" class="group rounded-2xl border bg-white/80 dark:bg-white/[0.06] backdrop-blur-xs p-4 shadow-glass hover:shadow-lg transition">
+              <div class="flex items-center gap-3">
+                <i class="fa-brands fa-instagram text-xl text-pink-600"></i>
+                <div>
+                  <div class="font-semibold">Instagram</div>
+                  <div class="text-xs text-slate-500 dark:text-slate-400">@fajarrginting</div>
+                </div>
+              </div>
+            </a>
+            <a href="https://wa.me/6281370914310" target="_blank" class="group rounded-2xl border bg-white/80 dark:bg-white/[0.06] backdrop-blur-xs p-4 shadow-glass hover:shadow-lg transition">
+              <div class="flex items-center gap-3">
+                <i class="fa-brands fa-whatsapp text-xl text-emerald-600"></i>
+                <div>
+                  <div class="font-semibold">WhatsApp</div>
+                  <div class="text-xs text-slate-500 dark:text-slate-400">+62 813-7091-4310</div>
+                </div>
+              </div>
+            </a>
+          </div>
+
+          <div class="rounded-3xl border bg-white/80 dark:bg-white/[0.06] backdrop-blur-xs shadow-glass p-5">
+            <h2 class="font-bold text-lg">Key Skills</h2>
+            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+              <div>
+                <div class="flex items-center justify-between">
+                  <div class="font-semibold flex items-center gap-2"><i class="fa-brands fa-python text-[#3776AB]"></i> Python</div>
+                  <span class="text-xs text-slate-500 dark:text-slate-400">Advanced</span>
+                </div>
+                <div class="mt-2 h-3 rounded-full bg-slate-200/60 dark:bg-white/10 overflow-hidden">
+                  <div class="h-full rounded-full bg-gradient-to-r from-[#3776AB] to-brand-600" style="width:85%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2 font-semibold"><i class="fa-solid fa-r text-[#276DC3]"></i> R (RStudio)</div>
+                  <span class="text-xs text-slate-500 dark:text-slate-400">Intermediate</span>
+                </div>
+                <div class="mt-2 h-3 rounded-full bg-slate-200/60 dark:bg-white/10 overflow-hidden">
+                  <div class="h-full rounded-full bg-gradient-to-r from-[#276DC3] to-brand-600" style="width:70%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex items-center justify-between">
+                  <div class="font-semibold">HTML • CSS • JavaScript</div>
+                  <span class="text-xs text-slate-500 dark:text-slate-400">Advanced</span>
+                </div>
+                <div class="mt-2 h-3 rounded-full bg-slate-200/60 dark:bg-white/10 overflow-hidden">
+                  <div class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-cyan-500" style="width:80%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex items-center justify-between">
+                  <div class="font-semibold">GIS & Remote Sensing</div>
+                  <span class="text-xs text-slate-500 dark:text-slate-400">Advanced</span>
+                </div>
+                <div class="mt-2 h-3 rounded-full bg-slate-200/60 dark:bg-white/10 overflow-hidden">
+                  <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500" style="width:85%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- === FEEDBACK & SUGGESTIONS === -->
+          <div class="rounded-3xl border bg-white/80 dark:bg-white/[0.06] backdrop-blur-xs shadow-glass p-6 mt-8 space-y-6 opacity-0" data-animate="fade-up" data-delay="120">
+            <div class="flex items-center justify-between gap-3">
+              <h2 class="text-xl font-bold">Feedback & Suggestions</h2>
+              <span id="formStatus" class="text-xs px-2 py-1 rounded-lg border hidden"></span>
+            </div>
+
+            <!-- Form -->
+            <form id="saranForm" class="grid gap-4 sm:grid-cols-2">
+              <div class="sm:col-span-1">
+                <label for="nama" class="block text-sm mb-1">Name</label>
+                <input id="nama" name="name" type="text" required
+                  class="w-full rounded-xl border bg-white/70 dark:bg-white/10 px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500"/>
+              </div>
+              <div class="sm:col-span-1">
+                <label for="email" class="block text-sm mb-1">Email</label>
+                <input id="email" name="email" type="email" required
+                  class="w-full rounded-xl border bg-white/70 dark:bg-white/10 px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500"/>
+              </div>
+              <div class="sm:col-span-2">
+                <label for="kritik" class="block text-sm mb-1">Feedback</label>
+                <textarea id="kritik" name="kritik_saran" rows="4" required placeholder="Share your feedback and suggestions here..."
+                  class="w-full rounded-xl border bg-white/70 dark:bg-white/10 px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+              </div>
+              <div class="sm:col-span-2 flex items-center gap-2">
+                <button type="submit"
+                  class="inline-flex items-center gap-2 rounded-2xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-5 py-2.5 hover:opacity-90">
+                  <i class="fa-solid fa-paper-plane"></i> Submit
+                </button>
+                <button type="button" id="refreshBtn"
+                  class="inline-flex items-center gap-2 rounded-2xl border bg-white/70 dark:bg-white/10 px-4 py-2 hover:bg-white/90 dark:hover:bg-white/20">
+                  <i class="fa-solid fa-rotate-right"></i> Refresh
+                </button>
+              </div>
+            </form>
+
+            <!-- Table -->
+            <div class="mt-2 overflow-x-auto">
+              <table class="w-full text-sm border-separate border-spacing-y-2">
+                <thead>
+                  <tr class="text-left">
+                    <th class="px-3 py-2">Name</th>
+                    <th class="px-3 py-2">Email</th>
+                    <th class="px-3 py-2">Feedback</th>
+                  </tr>
+                </thead>
+                <tbody id="table-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <!-- === END: FEEDBACK & SUGGESTIONS === -->
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="py-10">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="rounded-3xl border bg-white/70 dark:bg-white/[0.06] backdrop-blur-xs shadow-glass p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4 opacity-0" data-animate="fade-up">
+        <div>
+          <div class="font-semibold">© 2025 WebGIS Platform</div>
+          <div class="text-sm text-slate-600 dark:text-slate-300">Built by Ignatius Fajar</div>
+        </div>
+        <a href="index.html#home" class="inline-flex items-center gap-2 rounded-2xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-5 py-3 hover:opacity-90">
+          Back to Home
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none"><path d="M14 7l-5 5 5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script>
+    /* Mobile menu */
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    menuBtn?.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+
+    /* Theme toggle */
+    const themeBtn = document.getElementById('themeBtn');
+    const root = document.documentElement;
+    if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      root.classList.add('dark');
+    }
+    themeBtn?.addEventListener('click', () => {
+      const isDark = root.classList.toggle('dark');
+      localStorage.theme = isDark ? 'dark' : 'light';
+    });
+
+    /* Reveal on scroll */
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(el=>{
+        if(el.isIntersecting){
+          const anim = el.target.dataset.animate || 'fade-up';
+          const delay = el.target.dataset.delay || 0;
+          el.target.style.animationDelay = `${delay}ms`;
+          el.target.classList.add(`animate-${anim}`);
+          io.unobserve(el.target);
+        }
+      })
+    }, {threshold: .16});
+    document.querySelectorAll('[data-animate]').forEach(el=>io.observe(el));
+
+    /* Particles */
+    const canvas = document.getElementById('bgParticles');
+    const ctx = canvas.getContext('2d', { alpha:true });
+    let w, h, dpr, particles;
+    function resize(){
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = canvas.width = Math.floor(innerWidth * dpr);
+      h = canvas.height = Math.floor(innerHeight * dpr);
+      canvas.style.width = innerWidth + 'px';
+      canvas.style.height = innerHeight + 'px';
+      spawn();
+    }
+    function spawn(){
+      const count = Math.floor(Math.min(120, (innerWidth*innerHeight)/22000));
+      particles = Array.from({length: count}).map(()=>({
+        x: Math.random()*w, y: Math.random()*h,
+        vx: (Math.random()-.5)*0.15*dpr,
+        vy: (Math.random()-.5)*0.15*dpr,
+        r: (Math.random()*1.8 + 0.6)*dpr,
+        a: Math.random()*0.6 + 0.2
+      }));
+    }
+    function step(){
+      ctx.clearRect(0,0,w,h);
+      const dark = document.documentElement.classList.contains('dark');
+      const color = dark ? 'rgba(255,255,255,' : 'rgba(14,34,57,';
+      particles.forEach(p=>{
+        p.x += p.vx; p.y += p.vy;
+        if(p.x < 0) p.x = w; if(p.x > w) p.x = 0;
+        if(p.y < 0) p.y = h; if(p.y > h) p.y = 0;
+        ctx.beginPath();
+        ctx.fillStyle = `${color}${p.a})`;
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+        ctx.fill();
+      });
+      requestAnimationFrame(step);
+    }
+    window.addEventListener('resize', resize);
+    resize(); step();
+
+    /* === Feedback & Suggestions JS === */
+    const API = "https://68dc1cdc7cd1948060a97f75.mockapi.io/saran";
+    const form = document.getElementById('saranForm');
+    const tableBody = document.getElementById('table-body');
+    const statusEl = document.getElementById('formStatus');
+    const refreshBtn = document.getElementById('refreshBtn');
+
+    function setStatus(text, type='info'){
+      statusEl.textContent = text;
+      statusEl.classList.remove('hidden');
+      statusEl.className = `text-xs px-2 py-1 rounded-lg border ${
+        type==='success'
+          ? 'border-emerald-500 text-emerald-700 bg-emerald-50 dark:text-emerald-300 dark:bg-emerald-500/10'
+          : type==='error'
+          ? 'border-rose-500 text-rose-700 bg-rose-50 dark:text-rose-300 dark:bg-rose-500/10'
+          : 'border-slate-300 text-slate-600 bg-white/70 dark:bg-white/10'
+      }`;
+      setTimeout(()=>statusEl.classList.add('hidden'), 2500);
+    }
+
+    async function getData(){
+      tableBody.innerHTML = '';
+      try{
+        const res = await fetch(API);
+        const data = await res.json();
+        data.forEach(d=>{
+          const tr = document.createElement('tr');
+          tr.className = "border rounded-xl overflow-hidden";
+          const td1 = document.createElement('td'); td1.className="px-3 py-2 rounded-l-xl bg-white/70 dark:bg-white/10 border";
+          const td2 = document.createElement('td'); td2.className="px-3 py-2 bg-white/70 dark:bg-white/10 border";
+          const td3 = document.createElement('td'); td3.className="px-3 py-2 rounded-r-xl bg-white/70 dark:bg-white/10 border";
+          td1.textContent = d.name || '-';
+          td2.textContent = d.email || '-';
+          td3.textContent = d.kritik_saran || '-';
+          tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3);
+          tableBody.appendChild(tr);
+        });
+      }catch(e){
+        console.error(e);
+        setStatus('Failed to load data', 'error');
+      }
+    }
+
+    async function postSaran(payload){
+      try{
+        const res = await fetch(API, {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify(payload)
+        });
+        if(!res.ok) throw new Error('HTTP '+res.status);
+        setStatus('Submitted!', 'success');
+        form.reset();
+        await getData();
+      }catch(e){
+        console.error(e);
+        setStatus('Submission failed', 'error');
+      }
+    }
+
+    form?.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const name = document.getElementById('nama').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const kritik_saran = document.getElementById('kritik').value.trim();
+      if(!name || !email || !kritik_saran){
+        setStatus('Please fill in all fields!', 'error');
+        return;
+      }
+      postSaran({name, email, kritik_saran});
+    });
+
+    refreshBtn?.addEventListener('click', getData);
+    getData();
+  </script>
+</body>
+</html>

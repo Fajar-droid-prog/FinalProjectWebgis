@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GeoInsight — Weather Dashboard</title>
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Poppins','ui-sans-serif','system-ui','Arial'] },
+          colors: {
+            brand: {50:'#eff8ff',100:'#dff0ff',200:'#bfe1ff',300:'#9fd2ff',400:'#7fc3ff',500:'#5fb4ff',600:'#3296f6',700:'#1c74d1',800:'#1259a4'}
+          },
+          boxShadow: {
+            glass:'0 12px 30px rgba(14,34,57,.12), 0 2px 6px rgba(14,34,57,.06)',
+            glow:'0 0 40px rgba(50,150,246,.35)'
+          },
+          backdropBlur:{ xs:'6px' },
+          keyframes:{
+            blob:{'0%':{transform:'translate(0,0) scale(1)'},'33%':{transform:'translate(20px,-30px) scale(1.05)'},'66%':{transform:'translate(-20px,10px) scale(.98)'},'100%':{transform:'translate(0,0) scale(1)'}},
+            'fade-up':{'0%':{opacity:0,transform:'translateY(24px)'},'100%':{opacity:1,transform:'translateY(0)'}},
+            'fade-right':{'0%':{opacity:0,transform:'translateX(-24px)'},'100%':{opacity:1,transform:'translateX(0)'}},
+            'fade-left':{'0%':{opacity:0,transform:'translateX(24px)'},'100%':{opacity:1,transform:'translateX(0)'}},
+            shimmer:{'0%':{backgroundPosition:'-200% 0'},'100%':{backgroundPosition:'200% 0'}},
+            'pop-in':{'0%':{opacity:0,transform:'translateY(12px) scale(.98)'},'100%':{opacity:1,transform:'translateY(0) scale(1)'}},
+            'btn-glow':{
+              '0%,100%':{boxShadow:'0 0 0 rgba(50,150,246,0)'},
+              '50%':{boxShadow:'0 12px 28px rgba(50,150,246,.35)'}
+            }
+          },
+          animation:{
+            blob:'blob 12s ease-in-out infinite',
+            'fade-up':'fade-up .7s ease-out both',
+            'fade-right':'fade-right .7s ease-out both',
+            'fade-left':'fade-left .7s ease-out both',
+            shimmer:'shimmer 1.6s linear infinite',
+            'pop-in':'pop-in .55s cubic-bezier(.21,1,.21,1) both',
+            'btn-glow':'btn-glow 2.2s ease-in-out infinite'
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Fonts + libs -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    #map{height:380px;min-height:300px;border-radius:16px;overflow:hidden}
+    @media (prefers-reduced-motion: reduce){
+      .animate-blob,.animate-fade-up,.animate-fade-right,.animate-fade-left,.animate-pop-in,.animate-btn-glow{animation:none!important}
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col font-sans text-slate-900 dark:text-slate-100 bg-gradient-to-b from-brand-50 via-white to-white dark:from-slate-950 dark:via-slate-900 dark:to-slate-900 selection:bg-brand-600 selection:text-white">
+
+  <!-- Particles & blobs -->
+  <canvas id="bgParticles" class="fixed inset-0 -z-20 pointer-events-none"></canvas>
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10">
+    <div class="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-brand-300/40 blur-3xl animate-blob"></div>
+    <div class="absolute top-40 -right-16 h-80 w-80 rounded-full bg-indigo-300/40 blur-3xl animate-blob [animation-delay:2s]"></div>
+    <div class="absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-cyan-300/40 blur-3xl animate-blob [animation-delay:4s]"></div>
+  </div>
+
+  <!-- NAVBAR (same as homepage style) -->
+  <header class="sticky top-3 z-50">
+    <div class="mx-auto max-w-7xl px-3 sm:px-6">
+      <div class="flex items-center gap-2 rounded-full border border-white/40 bg-white/60 dark:bg-white/5 backdrop-blur-xs shadow-glass px-3 sm:px-4 py-2">
+        <a href="index.html" class="flex items-center gap-2">
+          <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-brand-600 to-indigo-600 text-white shadow-glow">G</span>
+          <span class="hidden sm:block font-bold tracking-wide">GeoInsight</span>
+        </a>
+
+        <nav class="ml-2 hidden md:flex items-center gap-1">
+          <a class="px-3 py-2 rounded-xl hover:bg-white/70 dark:hover:bg-white/10" href="index.html#home">Home</a>
+          <a class="px-3 py-2 rounded-xl hover:bg-white/70 dark:hover:bg-white/10" href="index.html#features">Features</a>
+          <a class="px-3 py-2 rounded-xl hover:bg-white/70 dark:hover:bg-white/10" href="index.html#about">About</a>
+        </nav>
+
+        <div class="ml-auto flex items-center gap-2">
+          <!-- Button to Heatmap page -->
+          <a href="heatmap.html" class="hidden sm:inline-flex items-center gap-2 rounded-xl border border-brand-600/20 bg-white/80 dark:bg-white/10 px-3 py-2 text-brand-800 dark:text-brand-200 hover:shadow-glow">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none">
+              <path d="M4 7h16M7 12h10M9 17h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            Heatmap Explorer
+          </a>
+
+          <a href="dev.html" class="hidden sm:inline-flex items-center gap-2 rounded-xl border border-white/50 bg-white/70 dark:bg-white/10 px-3 py-2 hover:bg-white dark:hover:bg-white/20">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none">
+              <path d="M12 12a5 5 0 100-10 5 5 0 000 10zM4 20a8 8 0 1116 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            Developer
+          </a>
+
+          <button id="themeBtn" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-white/70 dark:bg-white/10 hover:shadow-glow" aria-label="Toggle dark mode">
+            <svg class="h-5 w-5 block dark:hidden" viewBox="0 0 24 24" fill="none">
+              <path d="M12 4V2m0 20v-2M4 12H2m20 0h-2M5 5l-1.5-1.5M20.5 20.5L19 19M5 19l-1.5 1.5M20.5 3.5L19 5M12 8a4 4 0 100 8 4 4 0 000-8z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <svg class="h-5 w-5 hidden dark:block" viewBox="0 0 24 24" fill="none">
+              <path d="M21 12.79A9 9 0 1111.21 3a7 7 0 109.79 9.79z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+
+          <button id="menuBtn" class="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-white/70 dark:bg-white/10">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none">
+              <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobileMenu" class="md:hidden mt-2 hidden rounded-2xl border border-white/40 bg-white/70 dark:bg-white/5 backdrop-blur-xs shadow-glass p-2">
+        <a class="block px-3 py-2 rounded-lg hover:bg-white/80 dark:hover:bg-white/10" href="index.html#home">Home</a>
+        <a class="block px-3 py-2 rounded-lg hover:bg-white/80 dark:hover:bg-white/10" href="index.html#features">Features</a>
+        <a class="block px-3 py-2 rounded-lg hover:bg-white/80 dark:hover:bg-white/10" href="index.html#about">About</a>
+        <a class="mt-1 block px-3 py-2 rounded-lg border border-brand-600/20 bg-white/80 dark:bg-white/10 text-brand-800 dark:text-brand-200 hover:shadow-glow" href="heatmap.html">Heatmap Explorer</a>
+        <a class="mt-1 block px-3 py-2 rounded-lg bg-white/70 dark:bg-white/10 hover:bg-white dark:hover:bg-white/20" href="dev.html">Developer</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="relative flex-1">
+    <section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-28 sm:pt-32 pb-20">
+      <div class="opacity-0" data-animate="fade-right">
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Weather Dashboard</h1>
+        <p class="mt-2 text-slate-600 dark:text-slate-300">Check current weather and visualise it on maps and charts.</p>
+      </div>
+
+      <!-- Search -->
+      <div class="mt-6 flex gap-3 max-w-3xl opacity-0" data-animate="fade-up" data-delay="40" data-stagger="90">
+        <div class="relative flex-1">
+          <input id="cityInput" type="text" placeholder="Enter your location"
+                 class="stagger opacity-0 peer w-full h-12 rounded-xl border px-4 outline-none
+                        bg-white/90 dark:bg-white/10 border-brand-600/20
+                        focus:ring-4 focus:ring-brand-600/20"
+                 autocomplete="off" />
+          <div id="inputHelp" class="absolute -bottom-6 left-1 text-xs text-slate-500 opacity-0 transition peer-focus:opacity-100">
+            Press Enter to search
+          </div>
+        </div>
+        <button id="searchBtn"
+                class="stagger opacity-0 h-12 px-5 rounded-xl font-semibold text-white
+                       bg-gradient-to-br from-brand-600 to-indigo-600 shadow-glow hover:shadow-lg active:translate-y-[1px]">
+          Search
+        </button>
+      </div>
+
+      <!-- Loading skeleton -->
+      <div id="loadingBar" class="hidden mt-6 h-2 w-full max-w-3xl rounded-full bg-gradient-to-r from-transparent via-white/60 to-transparent bg-[length:200%_100%] animate-shimmer"></div>
+
+      <!-- RESULTS -->
+      <div id="resultSection" class="hidden opacity-0 mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6" data-animate="fade-up" data-delay="160">
+        <!-- Weather Card -->
+        <article id="weatherInfo" class="hidden lg:col-span-1 rounded-3xl border bg-white/80 dark:bg-white/[0.06] backdrop-blur-xs shadow-glass p-6">
+          <div class="text-center">
+            <h3 id="cityName" class="font-semibold text-lg"></h3>
+          </div>
+          <div class="mt-3 text-center">
+            <img id="weatherIcon" src="" alt="" class="mx-auto h-20 w-20" />
+            <div id="temperature" class="text-4xl font-bold mt-1">--°C</div>
+            <div id="description" class="capitalize text-sm text-slate-600 dark:text-slate-300">-</div>
+          </div>
+          <div class="mt-4 grid grid-cols-3 text-center gap-2">
+            <div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">Humidity</div>
+              <div id="humidity" class="font-semibold">--%</div>
+            </div>
+            <div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">Wind</div>
+              <div id="wind" class="font-semibold">-- m/s</div>
+            </div>
+            <div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">Cloud</div>
+              <div id="cloud" class="font-semibold">--%</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Map -->
+        <div class="lg:col-span-2 rounded-3xl border bg-white/80 dark:bg-white/[0.06] backdrop-blur-xs shadow-glass p-3">
+          <div id="map"></div>
+        </div>
+
+        <!-- Chart -->
+        <div class="lg:col-span-3 rounded-3xl border bg-white/80 dark:bg-white/[0.06] backdrop-blur-xs shadow-glass p-5">
+          <canvas id="weatherChart"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="py-10">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="rounded-3xl border bg-white/70 dark:bg-white/[0.06] backdrop-blur-xs shadow-glass p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <div class="font-semibold">© 2025 WebGIS Platform</div>
+          <div class="text-sm text-slate-600 dark:text-slate-300">Data via OpenWeather + OSM/Carto</div>
+        </div>
+        <a href="index.html#home" class="inline-flex items-center gap-2 rounded-2xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-5 py-3 hover:opacity-90">
+          Back to Home
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none">
+            <path d="M14 7l-5 5 5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JS -->
+  <script>
+    // ===== NAV =====
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    menuBtn?.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+
+    // Theme toggle
+    const root = document.documentElement;
+    const themeBtn = document.getElementById('themeBtn');
+    if (localStorage.theme === 'dark' ||
+        (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      root.classList.add('dark');
+    }
+    themeBtn?.addEventListener('click', () => {
+      const isDark = root.classList.toggle('dark');
+      localStorage.theme = isDark ? 'dark' : 'light';
+      swapBasemap();
+      tintChart();
+    });
+
+    // ===== Reveal + Stagger =====
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(!e.isIntersecting) return;
+
+        const anim  = e.target.dataset.animate || 'fade-up';
+        const delay = Number(e.target.dataset.delay || 0);
+        e.target.style.animationDelay = `${delay}ms`;
+        e.target.classList.remove('opacity-0');
+        e.target.classList.add(`animate-${anim}`);
+
+        const step = Number(e.target.dataset.stagger || 0);
+        if (step > 0) {
+          const kids = e.target.querySelectorAll('.stagger');
+          kids.forEach((el, i)=>{
+            el.style.animationDelay = `${delay + (i+1)*step}ms`;
+            el.classList.remove('opacity-0');
+            el.classList.add('animate-pop-in');
+            if (el.id === 'searchBtn') {
+              const glowDelay = delay + (i+1)*step + 600;
+              setTimeout(()=> el.classList.add('animate-btn-glow'), glowDelay);
+            }
+          });
+        }
+        io.unobserve(e.target);
+      });
+    },{threshold:.16});
+    document.querySelectorAll('[data-animate]').forEach(el=>io.observe(el));
+
+    // ===== Background particles =====
+    const canvas = document.getElementById('bgParticles');
+    const ctx = canvas.getContext('2d', { alpha:true });
+    let w,h,dpr,particles;
+    function resize(){
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = canvas.width = Math.floor(innerWidth * dpr);
+      h = canvas.height = Math.floor(innerHeight * dpr);
+      canvas.style.width = innerWidth+'px';
+      canvas.style.height = innerHeight+'px';
+      const count = Math.floor(Math.min(140, (innerWidth*innerHeight)/20000));
+      particles = Array.from({length: count}).map(()=>({
+        x: Math.random()*w, y: Math.random()*h,
+        vx: (Math.random()-.5)*0.18*dpr, vy: (Math.random()-.5)*0.18*dpr,
+        r: (Math.random()*1.8 + 0.6)*dpr, a: Math.random()*0.6 + 0.2
+      }));
+    }
+    function step(){
+      ctx.clearRect(0,0,w,h);
+      const dark = root.classList.contains('dark');
+      const color = dark ? 'rgba(255,255,255,' : 'rgba(14,34,57,';
+      particles.forEach(p=>{
+        p.x+=p.vx; p.y+=p.vy;
+        if(p.x<0)p.x=w; if(p.x>w)p.x=0; if(p.y<0)p.y=h; if(p.y>h)p.y=0;
+        ctx.beginPath();
+        ctx.fillStyle = `${color}${p.a})`;
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fill();
+      });
+      requestAnimationFrame(step);
+    }
+    addEventListener('resize', resize); resize(); step();
+
+    // ===== WEATHER APP =====
+    const API_KEY='114321c4f23f6a9848047083d43771f9';
+    let map, marker, chart, baseLight, baseDark, currentBase;
+
+    function buildMap(){
+      map = L.map('map',{zoomControl:true,worldCopyJump:true}).setView([-2.5,118],5);
+      baseLight = L.tileLayer(
+        'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+        {attribution:'© OpenStreetMap, © CARTO'}
+      );
+      baseDark  = L.tileLayer(
+        'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+        {attribution:'© OpenStreetMap, © CARTO'}
+      );
+      currentBase = (root.classList.contains('dark') ? baseDark : baseLight).addTo(map);
+    }
+    function swapBasemap(){
+      if(!map) return;
+      if(currentBase) map.removeLayer(currentBase);
+      currentBase = (root.classList.contains('dark') ? baseDark : baseLight).addTo(map);
+    }
+
+    function resetWeatherInfo(){
+      cityName.textContent='';
+      temperature.textContent='--°C';
+      description.textContent='-';
+      humidity.textContent='--%';
+      wind.textContent='-- m/s';
+      cloud.textContent='--%';
+      weatherIcon.src='';
+      if(chart) chart.destroy();
+    }
+
+    const searchBtnEl = document.getElementById('searchBtn');
+    const cityInput = document.getElementById('cityInput');
+    const resultSection = document.getElementById('resultSection');
+    const loadingBar = document.getElementById('loadingBar');
+    const weatherInfo = document.getElementById('weatherInfo');
+    const cityName = document.getElementById('cityName');
+    const temperature = document.getElementById('temperature');
+    const description = document.getElementById('description');
+    const humidity = document.getElementById('humidity');
+    const wind = document.getElementById('wind');
+    const cloud = document.getElementById('cloud');
+    const weatherIcon = document.getElementById('weatherIcon');
+
+    function toast(msg){
+      const t=document.createElement('div');
+      t.className='fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] rounded-xl bg-slate-900 text-white px-4 py-2 shadow-lg';
+      t.textContent=msg;
+      document.body.appendChild(t);
+      setTimeout(()=>t.remove(),2200);
+    }
+
+    async function doSearch(city){
+      if(!city){
+        toast('City name is required');
+        return;
+      }
+      resetWeatherInfo();
+      loadingBar.classList.remove('hidden');
+      try{
+        const geoRes = await fetch(`https://api.openweathermap.org/geo/1.0/direct?q=${encodeURIComponent(city)}&limit=1&appid=${API_KEY}`);
+        const geo = await geoRes.json();
+        if(!Array.isArray(geo)||!geo.length){
+          loadingBar.classList.add('hidden');
+          weatherInfo.classList.remove('hidden');
+          cityName.textContent='City not found';
+          return;
+        }
+        const {lat,lon}=geo[0];
+
+        const weatherRes = await fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`);
+        const w = await weatherRes.json();
+        const suhu=w.main?.temp;
+        const kelembapan=w.main?.humidity;
+        const deskripsi=w.weather?.[0]?.description??'-';
+        const icon=w.weather?.[0]?.icon??'01d';
+
+        cityName.textContent=city;
+        temperature.textContent=`${Math.round(suhu)}°C`;
+        description.textContent=deskripsi;
+        humidity.textContent=`${kelembapan}%`;
+        wind.textContent=`${(w.wind?.speed??0).toFixed(1)} m/s`;
+        cloud.textContent=`${w.clouds?.all??0}%`;
+        weatherIcon.src=`https://openweathermap.org/img/wn/${icon}@2x.png`;
+
+        weatherInfo.classList.remove('hidden');
+        resultSection.classList.remove('hidden');
+        resultSection.classList.add('animate-fade-up');
+
+        if(!map){ buildMap(); }
+        map.setView([lat,lon],11);
+        if(marker) map.removeLayer(marker);
+        marker=L.marker([lat,lon])
+          .addTo(map)
+          .bindPopup(`<b>${city}</b><br>${Math.round(suhu)}°C, ${deskripsi}`)
+          .openPopup();
+        setTimeout(()=>map.invalidateSize(),120);
+
+        const ctx2=document.getElementById('weatherChart').getContext('2d');
+        if(chart) chart.destroy();
+        chart=new Chart(ctx2,{
+          type:'bar',
+          data:{
+            labels:['Temperature (°C)','Humidity (%)','Cloud (%)','Wind (m/s)'],
+            datasets:[{
+              data:[suhu,kelembapan,w.clouds?.all??0,w.wind?.speed??0],
+              backgroundColor:[
+                'rgba(50,150,246,.95)',
+                'rgba(50,150,246,.65)',
+                'rgba(99,102,241,.70)',
+                'rgba(14,165,233,.70)'
+              ],
+              borderRadius:12
+            }]
+          },
+          options:{
+            responsive:true,
+            plugins:{legend:{display:false}},
+            scales:{
+              x:{ticks:{color:getComputedStyle(document.body).color}},
+              y:{beginAtZero:true,ticks:{color:getComputedStyle(document.body).color}}
+            }
+          }
+        });
+
+      }catch(e){
+        console.error(e);
+        toast('Failed to fetch weather data');
+      }finally{
+        loadingBar.classList.add('hidden');
+      }
+    }
+
+    const search = ()=> doSearch(cityInput.value.trim());
+    searchBtnEl.addEventListener('click', search);
+    cityInput.addEventListener('keydown', e=>{ if(e.key==='Enter') search(); });
+
+    addEventListener('load', ()=>{ buildMap(); swapBasemap(); });
+
+    function tintChart(){
+      if(!chart) return;
+      const col=getComputedStyle(document.body).color;
+      chart.options.scales.x.ticks.color=col;
+      chart.options.scales.y.ticks.color=col;
+      chart.update('none');
+    }
+  </script>
+</body>
+</html>
